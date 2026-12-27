@@ -1,0 +1,82 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>E&amp;R Construction Inc</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<a class="skip" href="#project" data-t="skip"></a>
+<main>
+<section id="opening">
+ <div id="scene" aria-hidden="true"><video muted playsinline preload="none"></video></div>
+ <header>
+  <div class="brand">
+   <svg class="panel" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+     <radialGradient id="paper" cx=".44" cy=".33" r=".75"><stop stop-color="white"/><stop offset=".68" stop-color="#f6f7f9"/><stop offset="1" stop-color="#b9bec7"/></radialGradient>
+     <linearGradient id="metal" x2="1" y2=".2"><stop stop-color="#b9bec7"/><stop offset=".32" stop-color="white"/><stop offset=".53" stop-color="#b9bec7"/><stop offset=".8" stop-color="#f6f7f9"/><stop offset="1" stop-color="#b9bec7"/></linearGradient>
+     <linearGradient id="azure"><stop stop-color="#023583"/><stop offset=".28" stop-color="#0b61e1"/><stop offset=".52" stop-color="#023583"/><stop offset=".88" stop-color="#0b61e1"/><stop offset="1" stop-color="#021c4a"/></linearGradient>
+     <g id="ribbons">
+      <path fill="#01102e" d="M0 500C680 455 870 310 1000 0H0Z"/>
+      <path fill="url(#azure)" d="M0 472C630 446 888 288 1000 0H0Z"/>
+      <path fill="url(#metal)" d="M0 449C625 429 880 285 1000 0H0Z"/>
+     </g>
+     <g id="edge">
+      <path fill="url(#metal)" d="M0 500C680 455 870 310 1000 0H0Z"/>
+      <path fill="url(#azure)" d="M0 430C520 393 871 292 1000 0H0Z"/>
+      <path fill="#021c4a" d="M0 276C548 328 878 239 1000 0H0Z"/>
+      <path fill="#01102e" d="M0 190C425 232 826 241 1000 0H0Z"/>
+     </g>
+    </defs>
+    <use href="#ribbons" class="fly"/>
+    <path fill="url(#paper)" d="M0 440C614 416 866 279 1000 0H0Z"/>
+   </svg>
+   <picture><source srcset="media/logo-top.webp" type="image/webp"><img src="media/logo-top.png" width="900" height="345" alt="E&amp;R Construction Inc"></picture>
+   <span class="sr" data-t="company"></span><span class="license" data-t="license"></span>
+  </div>
+  <button id="language" data-t="lang"></button><a href="tel:+17144789463" data-t="call"></a>
+ </header>
+ <div id="intro">
+  <h1></h1><p id="last" data-t="line" hidden></p>
+  <div class="actions"><a class="primary" href="tel:+17144789463"><span data-t="call"></span>&nbsp;<span data-t="phone"></span></a><a href="#project" data-t="quote"></a></div>
+ </div>
+ <div class="caption"><small data-t="note"></small>
+  <button id="toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 3L21 12 6 21Z"/><path class="pause" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
+  <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.3" d="M5 8a8 8 0 1 1-.7 7M5 2v6h6"/></svg></button>
+ </div>
+</section>
+<section id="services">
+ <svg class="trim" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><use href="#edge"/></svg>
+ <h2 class="sr" data-t="services"></h2><ul></ul>
+</section>
+<section id="project" tabindex="-1">
+ <img loading="lazy" data-src="media/door.jpg" alt="">
+ <form method="post" action="#project" novalidate aria-labelledby="formtitle">
+ <h2 id="formtitle" data-t="project"></h2>
+ <div id="fields"></div>
+ <fieldset><legend data-t="preference"></legend>
+ <label><input type="radio" name="contact" value="call" checked><span data-t="call"></span></label>
+ <label><input type="radio" name="contact" value="text"><span data-t="text"></span></label></fieldset>
+ <small><span data-t="purpose"></span> <a href="#privacy" data-t="privacy"></a></small>
+ <button class="primary" type="submit" data-t="send"></button>
+ <p id="status" role="status" tabindex="-1"></p>
+ </form>
+</section>
+</main>
+<footer>
+ <img src="media/logo.png" loading="lazy" alt="">
+ <div><a class="phone" href="tel:+17144789463" data-t="phone"></a>
+ <p data-t="license"></p><p data-t="note"></p>
+ <details id="privacy"><summary data-t="privacy"></summary><p></p></details>
+ <details><summary data-t="terms"></summary><p></p></details>
+ <details><summary data-t="access"></summary><p></p></details></div>
+ <div class="end"><small data-t="draft"></small><small data-t="credit"></small></div>
+<svg class="corner" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><use href="#edge"/></svg>
+</footer>
+<nav><a href="tel:+17144789463" data-t="call"></a><a href="sms:+17144789463" data-t="text"></a><a href="#project" data-t="short"></a></nav>
+</body>
+</html>

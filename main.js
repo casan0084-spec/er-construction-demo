@@ -1,0 +1,230 @@
+import {copy} from './content.js'
+import {stageAt,filmPath,still,valid,sendEstimate} from './model.js'
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const motion=matchMedia('(prefers-reduced-motion: reduce)'), portrait=matchMedia('(orientation:portrait)')
+const video=$('video'),scene=$('#scene'),toggle=$('#toggle')
+const HOLD=7000, FADE=1050
+let t=copy.en,language='en',playing=!motion.matches,visible=false
+let mode='poster', phase=motion.matches?'rest':'run',elapsed=0,time=0,index=motion.matches?6:0
+let frame,lastTick,generation=0,currentImage
+
+function render(){
+ const heading=$('h1')
+ if(heading.textContent!==t.heads[index]&&!motion.matches)heading.animate([{opacity:0},{opacity:1}],420)
+ heading.textContent=t.heads[index]
+ $('#last').hidden=index!==6
+ toggle.dataset.playing=String(playing)
+ for(const [button,label] of [[toggle,playing?t.pause:t.play],[$('#again'),t.replay]]){
+  button.setAttribute('aria-label',label)
+  button.title=label
+ }
+}
+function showStill(i){
+ const src=still(i,portrait.matches)
+ if(currentImage?.getAttribute('src')===src)return
+ const img=new Image()
+ img.alt=''
+ img.fetchPriority='high'
+ currentImage=img
+ img.onload=()=>{
+  if(img!==currentImage)return
+  const old=video.previousElementSibling
+  scene.insertBefore(img,video)
+  if(phase==='run'&&i===0)clearFade()
+  if(old&&i!==0&&mode==='stills'&&!motion.matches&&phase!=='fade')img.animate([{opacity:0},{opacity:1}],750)
+  if(old)setTimeout(()=>old.remove(),800)
+  if(mode==='poster'&&phase!=='rest')loadFilm()
+ }
+ img.src=src
+}
+function change(i){
+ if(i===index)return
+ index=i
+ if(mode!=='film')showStill(i)
+ render()
+}
+function hold(){
+ if(phase!=='run')return
+ change(6)
+ phase='hold'
+ elapsed=0
+ sync()
+}
+function fallback(){
+ mode='stills'
+ video.pause()
+ video.classList.remove('ready')
+ showStill(index)
+ sync()
+}
+function loadFilm(){
+ const token=++generation
+ mode='loading'
+ video.classList.remove('ready')
+ video.oncanplay=()=>{
+  if(token!==generation||mode!=='loading')return
+  mode='film'
+  video.currentTime=phase==='run'?Math.min(time,video.duration):Math.max(0,video.duration-.04)
+  video.classList.add('ready')
+  sync()
+ }
+ video.onerror=()=>{if(token===generation)fallback()}
+ video.onended=()=>{if(token===generation&&mode==='film'&&video.ended)hold()}
+ video.muted=true
+ video.poster=still(index,portrait.matches)
+ video.preload='auto'
+ video.src=filmPath(portrait.matches)
+ sync()
+}
+function clearFade(){
+ scene.style.setProperty('--fade',0)
+ $('#dissolve')?.remove()
+}
+function restart(){
+ phase='run'
+ time=elapsed=0
+ playing=true
+ if(mode==='film'){
+  if(phase==='run'&&$('#dissolve'))video.addEventListener('seeked',clearFade,{once:true})
+  video.currentTime=0
+ }else if(currentImage?.getAttribute('src')===still(0,portrait.matches))clearFade()
+ index=0
+ if(mode!=='film')showStill(0)
+ if(mode==='poster'&&currentImage?.complete)loadFilm()
+ render()
+ sync()
+}
+function tick(now){
+ const delta=Math.max(0,now-lastTick)
+ lastTick=now
+ if(phase==='run'){
+  time=mode==='film'?video.currentTime:time+delta/1000
+  change(stageAt(time))
+  if(mode!=='film'&&time>=15.1)return hold()
+ }else if(phase==='hold'){
+  elapsed+=delta
+  if(elapsed>=HOLD){
+   if(motion.matches){playing=false;phase='rest';sync();return}
+   phase='fade'
+   elapsed=0
+   const first=new Image()
+   first.alt=''
+   first.id='dissolve'
+   first.src=still(0,portrait.matches)
+   scene.append(first)
+  }
+ }else if(phase==='fade'){
+  elapsed+=delta
+  const fraction=Math.min(1,elapsed/FADE)
+  scene.style.setProperty('--fade',fraction*fraction*(3-2*fraction))
+  if(fraction===1)return restart()
+ }
+ frame=requestAnimationFrame(tick)
+}
+function sync(){
+ cancelAnimationFrame(frame)
+ render()
+ const active=playing&&visible&&!document.hidden
+ if(!active||phase!=='run')video.pause()
+ else if(mode==='film'){
+  const token=generation
+  video.play().catch(err=>{if(token===generation&&err.name!=='AbortError')fallback()})
+ }
+ if(active&&mode!=='poster'){
+  lastTick=performance.now()
+  frame=requestAnimationFrame(tick)
+ }
+}
+toggle.onclick=()=>{
+ if(phase==='rest')return restart()
+ playing=!playing
+ sync()
+}
+$('#again').onclick=restart
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe($('#opening'))
+document.addEventListener('visibilitychange',sync)
+portrait.onchange=()=>{
+ if($('#dissolve'))$('#dissolve').src=still(0,portrait.matches)
+ showStill(index)
+ if(mode!=='poster')loadFilm()
+}
+motion.onchange=()=>{
+ if(!motion.matches)return
+ playing=false
+ phase='rest'
+ generation++
+ video.pause()
+ video.removeAttribute('src')
+ video.load()
+ video.classList.remove('ready')
+ $('#dissolve')?.remove()
+ mode='poster'
+ index=6
+ showStill(6)
+ sync()
+}
+showStill(index)
+
+const fields=['name','tel','address-level2','type','message'].map((name,i)=>{
+ const wrap=document.createElement('div')
+ const el=document.createElement(i===3?'select':i===4?'textarea':'input')
+ el.name=el.id=name
+ el.required=true
+ if(i<3)el.autocomplete=name
+ if(i===1)el.type='tel'
+ const label=document.createElement('label'),error=document.createElement('small')
+ label.htmlFor=name
+ error.id='error'+i
+ el.setAttribute('aria-describedby',error.id)
+ wrap.append(label,el,error)
+ $('#fields').append(wrap)
+ function check(){
+  const ok=valid(i,el.value)
+  el.setAttribute('aria-invalid',!ok)
+  error.textContent=ok?'':t.errors[i]
+  return ok
+ }
+ el.oninput=()=>{if(error.textContent)check()}
+ return {label,el,error,check}
+})
+$('form').oninput=()=>$('#status').textContent=''
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ const errors=fields.filter(f=>!f.check())
+ if(errors.length)return errors[0].el.focus()
+ $('#status').textContent=sendEstimate(t)
+ $('#status').focus()
+}
+$('a[href="#privacy"]').onclick=()=>$('#privacy').open=true
+function translate(){
+ t=copy[language]
+ document.documentElement.lang=language
+ document.title=t.company+' | '+t.title
+ all('[data-t]').forEach(el=>el.textContent=t[el.dataset.t])
+ $('#language').lang=language==='en'?'es':'en'
+ $('ul').replaceChildren(...t.work.map(text=>{const item=document.createElement('li');item.textContent=text;return item}))
+ $('#project img').alt=t.door
+ $('footer img').alt=t.company
+
+ all('details p').forEach((p,i)=>p.textContent=t.notes[i])
+ fields.forEach(({label,el,error,check},i)=>{
+  label.textContent=t.fields[i]
+  if(i===3){
+   const value=el.value
+   el.replaceChildren(...[t.choose,...t.work,t.other].map((s,j)=>new Option(s,j?String(j):'')))
+   el.value=value
+  }
+  if(error.textContent)check()
+ })
+ if($('#status').textContent)$('#status').textContent=t.result
+ render()
+}
+$('#language').onclick=()=>{language=language==='en'?'es':'en';translate()}
+translate()
+const deferred=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  entry.target.src=entry.target.dataset.src
+  deferred.unobserve(entry.target)
+ }
+},{rootMargin:'160px'})
+all('img[data-src]').forEach(img=>deferred.observe(img))
